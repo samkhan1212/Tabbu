@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>💜 Superb & Sam — Ek Mohabbat Ki Daastaan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Noto+Serif+Devanagari:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --neon-purple: #b026ff;
+    --neon-pink: #ff2d9b;
+    --neon-blue: #00d4ff;
+    --neon-gold: #ffd700;
+    --deep-bg: #050308;
+    --card-bg: rgba(20, 5, 35, 0.85);
+    --glow-purple: 0 0 20px #b026ff, 0 0 60px #b026ff44;
+    --glow-pink: 0 0 20px #ff2d9b, 0 0 60px #ff2d9b44;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--deep-bg);
+    color: #e8d5ff;
+    font-family: 'Cormorant Garamond', serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* CUSTOM CURSOR */
+  .cursor {
+    width: 12px; height: 12px;
+    background: var(--neon-pink);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none; z-index: 99999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s;
+    box-shadow: 0 0 15px var(--neon-pink), 0 0 30px var(--neon-pink);
+  }
+  .cursor-ring {
+    width: 36px; height: 36px;
+    border: 1.5px solid var(--neon-purple);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none; z-index: 99998;
+    transform: translate(-50%, -50%);
+    transition: transform 0.15s ease, width 0.2s, height 0.2s;
+    box-shadow: var(--glow-purple);
+  }
+
+  /* PARTICLES CANVAS */
+  #particles-canvas {
+    position: fixed; top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none; z-index: 0;
+  }
+
+  /* ===== BOOK OPENING SCREEN ===== */
+  #book-screen {
+    position: fixed; inset: 0;
+    background: radial-gradient(ellipse at center, #0d0020 0%, #050308 70%);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    z-index: 9000;
+    transition: opacity 0.8s ease, visibility 0.8s;
+  }
+  #book-screen.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+
+  .book-title-text {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(1rem, 3vw, 1.6rem);
+    color: var(--neon-gold);
+    letter-spacing: 4px;
+    margin-bottom: 50px;
+    text-shadow: 0 0 20px var(--neon-gold), 0 0 50px #ffd70066;
+    animation: pulseGold 2s infinite;
+  }
+  @keyframes pulseGold {
+    0%,100% { opacity: 1; } 50% { opacity: 0.6; }
+  }
+
+  .book-wrap {
+    perspective: 1200px;
+    cursor: pointer;
+  }
+  .book {
+    width: 220px; height: 300px;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.1s;
+  }
+  .book:hover { transform: scale(1.03); }
+
+  .book-cover {
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, #1a0030 0%, #2d0050 50%, #150025 100%);
+    border: 2px solid var(--neon-purple);
+    border-radius: 4px 12px 12px 4px;
+    box-shadow: var(--glow-purple), inset 0 0 40px #b026ff22;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 16px;
+    transform-origin: left center;
+    transition: transform 1.2s cubic-bezier(0.645, 0.045, 0.355, 1.000);
+    backface-visibility: hidden;
+  }
+  .book-cover.open { transform: rotateY(-160deg); }
+  .book-spine {
+    position: absolute; left: 0; top: 0; bottom: 0; width: 12px;
+    background: linear-gradient(to right, #0d0020, #2d0050);
+    border-radius: 4px 0 0 4px;
+    border-right: 1px solid var(--neon-purple);
+  }
+  .book-icon { font-size: 4rem; animation: floatIcon 3s ease-in-out infinite; }
+  @keyframes floatIcon { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+  .book-name {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 0.85rem; color: var(--neon-pink);
+    text-align: center; padding: 0 20px;
+    text-shadow: var(--glow-pink);
+    line-height: 1.6;
+  }
+  .click-hint {
+    margin-top: 40px;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1rem; color: #cc88ff;
+    letter-spacing: 3px;
+    animation: blink 1.5s infinite;
+  }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+
+  .book-pages {
+    position: absolute; inset: 0;
+    background: linear-gradient(to right, #0e0025, #1a003a);
+    border-radius: 4px 12px 12px 4px;
+    border: 1px solid #4a1080;
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column; gap: 8px;
+  }
+  .page-line {
+    width: 70%; height: 1px;
+    background: linear-gradient(to right, transparent, #b026ff55, transparent);
+  }
+
+  /* ===== MAIN CONTENT ===== */
+  #main-content { opacity: 0; transition: opacity 1s ease 0.3s; }
+  #main-content.visible { opacity: 1; }
+
+  /* ===== HERO ===== */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    position: relative; z-index: 1;
+    padding: 60px 20px;
+    text-align: center;
+  }
+
+  .crown-float {
+    font-size: clamp(3rem, 8vw, 5rem);
+    animation: crownFloat 4s ease-in-out infinite;
+    filter: drop-shadow(0 0 20px var(--neon-gold));
+    margin-bottom: 20px;
+  }
+  @keyframes crownFloat {
+    0%,100%{transform:translateY(0) rotate(-5deg)} 50%{transform:translateY(-20px) rotate(5deg)}
+  }
+
+  .hero-title {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(2rem, 7vw, 5rem);
+    font-weight: 900;
+    background: linear-gradient(90deg, var(--neon-pink), var(--neon-purple), var(--neon-blue), var(--neon-gold), var(--neon-pink));
+    background-size: 300%;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: shimmerTitle 4s linear infinite;
+    letter-spacing: 2px;
+    line-height: 1.2;
+  }
+  @keyframes shimmerTitle { 0%{background-position:0%} 100%{background-position:300%} }
+
+  .hero-sub {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.1rem, 2.5vw, 1.6rem);
+    color: #cc88ff;
+    margin-top: 16px;
+    letter-spacing: 6px;
+    font-style: italic;
+  }
+
+  .hearts-row {
+    margin: 30px 0;
+    font-size: 2rem;
+    display: flex; gap: 16px;
+  }
+  .hearts-row span { animation: heartBeat 1.5s ease-in-out infinite; }
+  .hearts-row span:nth-child(2) { animation-delay: 0.3s; }
+  .hearts-row span:nth-child(3) { animation-delay: 0.6s; }
+  @keyframes heartBeat { 0%,100%{transform:scale(1)} 50%{transform:scale(1.4)} }
+
+  /* ===== SECTIONS ===== */
+  section {
+    position: relative; z-index: 1;
+    padding: 80px 20px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .section-heading {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(1.2rem, 3.5vw, 2.2rem);
+    text-align: center;
+    margin-bottom: 60px;
+    color: var(--neon-gold);
+    text-shadow: 0 0 20px var(--neon-gold);
+    letter-spacing: 3px;
+  }
+  .section-heading::before, .section-heading::after {
+    content: ' ✦ ';
+    color: var(--neon-pink);
+  }
+
+  /* ===== LOVE COUNTER ===== */
+  .counter-section {
+    background: radial-gradient(ellipse at center, #1a003a 0%, transparent 70%);
+    border: 1px solid #4a1080;
+    border-radius: 20px;
+    padding: 50px 20px;
+    text-align: center;
+    position: relative; overflow: hidden;
+    margin: 0 auto 60px;
+  }
+  .counter-section::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(45deg, transparent 40%, #b026ff11 50%, transparent 60%);
+    animation: scanLine 3s linear infinite;
+  }
+  @keyframes scanLine { 0%{transform:translateX(-100%)} 100%{transform:translateX(200%)} }
+
+  .counter-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 24px; margin-top: 30px;
+  }
+  .counter-box {
+    background: var(--card-bg);
+    border: 1px solid var(--neon-purple);
+    border-radius: 16px;
+    padding: 24px 16px;
+    box-shadow: var(--glow-purple);
+  }
+  .counter-num {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(2rem, 5vw, 3rem);
+    color: var(--neon-pink);
+    text-shadow: var(--glow-pink);
+    display: block;
+  }
+  .counter-label {
+    font-size: 0.85rem;
+    color: #aa77dd;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-top: 8px;
+    display: block;
+  }
+
+  /* ===== TIMELINE ===== */
+  .timeline {
+    position: relative;
+    display: flex; flex-direction: column; gap: 40px;
+  }
+  .timeline::before {
+    content: '';
+    position: absolute; left: 50%; top: 0; bottom: 0;
+    width: 2px;
+    background: linear-gradient(to bottom, transparent, var(--neon-purple), var(--neon-pink), transparent);
+    transform: translateX(-50%);
+  }
+  @media (max-width: 600px) {
+    .timeline::before { left: 24px; }
+  }
+  .timeline-item {
+    display: flex; gap: 40px;
+    align-items: center;
+    opacity: 0; transform: translateY(30px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .timeline-item.revealed { opacity: 1; transform: translateY(0); }
+  .timeline-item:nth-child(even) { flex-direction: row-reverse; }
+  @media (max-width: 600px) {
+    .timeline-item, .timeline-item:nth-child(even) {
+      flex-direction: column;
+      padding-left: 56px;
+    }
+  }
+  .timeline-dot {
+    width: 50px; height: 50px;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--neon-purple), #0d0020);
+    border: 2px solid var(--neon-pink);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.4rem;
+    flex-shrink: 0;
+    box-shadow: var(--glow-purple);
+    z-index: 1;
+  }
+  .timeline-card {
+    flex: 1;
+    background: var(--card-bg);
+    border: 1px solid #4a1080;
+    border-radius: 16px;
+    padding: 24px 28px;
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+  .timeline-card:hover {
+    border-color: var(--neon-purple);
+    box-shadow: var(--glow-purple);
+  }
+  .timeline-card h3 {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 1rem; color: var(--neon-gold);
+    margin-bottom: 10px;
+  }
+  .timeline-card p {
+    font-size: 1.1rem; color: #cc99ee;
+    font-style: italic; line-height: 1.7;
+  }
+
+  /* ===== SHAYARI GRID ===== */
+  .shayari-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 24px;
+  }
+  .shayari-card {
+    background: var(--card-bg);
+    border-radius: 16px;
+    padding: 28px 24px;
+    cursor: pointer;
+    position: relative; overflow: hidden;
+    transition: transform 0.3s, box-shadow 0.3s;
+    border: 1.5px solid transparent;
+    background-clip: padding-box;
+  }
+  .shayari-card::before {
+    content: '';
+    position: absolute; inset: -2px;
+    background: conic-gradient(from var(--angle, 0deg), var(--neon-purple), var(--neon-pink), var(--neon-blue), var(--neon-gold), var(--neon-purple));
+    border-radius: 18px;
+    z-index: -1;
+    opacity: 0;
+    transition: opacity 0.3s;
+    animation: rotateConic 4s linear infinite;
+  }
+  @property --angle { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+  @keyframes rotateConic { to { --angle: 360deg; } }
+  .shayari-card:hover::before { opacity: 1; }
+  .shayari-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 20px 60px #b026ff33;
+  }
+  .shayari-card-inner {
+    background: rgba(14, 4, 25, 0.95);
+    border-radius: 14px;
+    padding: 24px 20px;
+    height: 100%;
+  }
+  .shayari-num {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 0.7rem;
+    color: var(--neon-purple);
+    letter-spacing: 3px;
+    margin-bottom: 14px;
+  }
+  .shayari-preview {
+    font-family: 'Noto Serif Devanagari', serif;
+    font-size: 1rem;
+    color: #ddb8ff;
+    line-height: 1.8;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .shayari-tap {
+    margin-top: 14px;
+    font-size: 0.75rem;
+    color: var(--neon-pink);
+    letter-spacing: 2px;
+    opacity: 0.7;
+  }
+
+  /* POPUP */
+  .popup-overlay {
+    position: fixed; inset: 0;
+    background: rgba(5, 3, 8, 0.93);
+    backdrop-filter: blur(8px);
+    z-index: 8000;
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; visibility: hidden;
+    transition: opacity 0.4s, visibility 0.4s;
+    padding: 20px;
+  }
+  .popup-overlay.active { opacity: 1; visibility: visible; }
+  .popup-box {
+    background: linear-gradient(135deg, #0d0020, #1a003a);
+    border: 2px solid var(--neon-purple);
+    border-radius: 24px;
+    padding: 44px 40px;
+    max-width: 560px; width: 100%;
+    position: relative;
+    box-shadow: var(--glow-purple), 0 40px 100px #00000088;
+    transform: scale(0.85);
+    transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .popup-overlay.active .popup-box { transform: scale(1); }
+  .popup-close {
+    position: absolute; top: 16px; right: 20px;
+    font-size: 1.5rem; color: #aa77dd;
+    cursor: pointer; background: none; border: none;
+    transition: color 0.2s;
+  }
+  .popup-close:hover { color: var(--neon-pink); }
+  .popup-shayari {
+    font-family: 'Noto Serif Devanagari', serif;
+    font-size: 1.15rem;
+    color: #e0c8ff;
+    line-height: 2.2;
+    text-align: center;
+  }
+  .popup-shayari .line {
+    display: block;
+    opacity: 0; transform: translateY(10px);
+    animation: lineReveal 0.5s forwards;
+  }
+  @keyframes lineReveal {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ===== LOVE CARDS ===== */
+  .love-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 20px;
+  }
+  .love-card {
+    background: var(--card-bg);
+    border: 1px solid #3a0860;
+    border-radius: 20px;
+    padding: 32px 20px;
+    text-align: center;
+    transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s;
+    opacity: 0; transform: translateY(20px);
+  }
+  .love-card.revealed {
+    opacity: 1; transform: translateY(0);
+  }
+  .love-card:hover {
+    transform: translateY(-8px) scale(1.02);
+    border-color: var(--neon-pink);
+    box-shadow: var(--glow-pink);
+  }
+  .love-card-icon { font-size: 2.5rem; margin-bottom: 16px; }
+  .love-card h3 {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 0.85rem;
+    color: var(--neon-gold);
+    margin-bottom: 10px;
+    letter-spacing: 1px;
+  }
+  .love-card p {
+    font-size: 0.95rem; color: #aa88cc;
+    font-style: italic; line-height: 1.6;
+  }
+
+  /* ===== GALLERY ===== */
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 16px;
+  }
+  .gallery-card {
+    aspect-ratio: 1;
+    background: linear-gradient(135deg, #1a003a, #0d0020);
+    border: 1px solid #3a0860;
+    border-radius: 16px;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 12px;
+    cursor: pointer;
+    transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
+    overflow: hidden; position: relative;
+    opacity: 0; transform: scale(0.9);
+  }
+  .gallery-card.revealed { opacity: 1; transform: scale(1); }
+  .gallery-card::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, var(--neon-purple), var(--neon-pink));
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .gallery-card:hover { transform: scale(1.05); box-shadow: var(--glow-purple); border-color: var(--neon-purple); }
+  .gallery-card:hover::after { opacity: 0.15; }
+  .gallery-card .gallery-icon { font-size: 2.5rem; z-index: 1; }
+  .gallery-card .gallery-label {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 0.7rem;
+    color: var(--neon-pink);
+    letter-spacing: 2px; z-index: 1;
+    text-align: center; padding: 0 10px;
+  }
+
+  /* ===== PROMISES ===== */
+  .promises-list {
+    display: flex; flex-direction: column; gap: 20px;
+    max-width: 700px; margin: 0 auto;
+  }
+  .promise-item {
+    display: flex; gap: 20px; align-items: flex-start;
+    background: var(--card-bg);
+    border-left: 3px solid var(--neon-pink);
+    border-radius: 0 16px 16px 0;
+    padding: 24px 28px;
+    opacity: 0; transform: translateX(-40px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .promise-item.revealed { opacity: 1; transform: translateX(0); }
+  .promise-item:hover { box-shadow: var(--glow-pink); }
+  .promise-num {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 1.8rem;
+    color: var(--neon-pink);
+    text-shadow: var(--glow-pink);
+    flex-shrink: 0;
+  }
+  .promise-text {
+    font-family: 'Noto Serif Devanagari', serif;
+    font-size: 1.05rem;
+    color: #ddb8ff;
+    line-height: 1.8;
+  }
+
+  /* ===== MUSIC BUTTON ===== */
+  #music-btn {
+    position: fixed; bottom: 30px; right: 30px;
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--neon-purple), #0d0020);
+    border: 2px solid var(--neon-purple);
+    color: white; font-size: 1.4rem;
+    cursor: pointer; z-index: 500;
+    box-shadow: var(--glow-purple);
+    transition: transform 0.2s;
+    animation: musicPulse 2s ease-in-out infinite;
+  }
+  #music-btn:hover { transform: scale(1.15); }
+  @keyframes musicPulse {
+    0%,100%{ box-shadow: var(--glow-purple); }
+    50%{ box-shadow: 0 0 30px var(--neon-purple), 0 0 80px var(--neon-purple); }
+  }
+
+  /* ===== FIREFLIES ===== */
+  .firefly {
+    position: fixed;
+    width: 4px; height: 4px;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 2;
+    animation: fireflyMove linear infinite;
+  }
+  @keyframes fireflyMove {
+    0% { transform: translate(0,0) scale(1); opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 1; }
+    100% { transform: translate(var(--dx), var(--dy)) scale(0); opacity: 0; }
+  }
+
+  /* ===== DIVIDERS ===== */
+  .divider {
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--neon-purple), var(--neon-pink), var(--neon-purple), transparent);
+    margin: 20px auto;
+    max-width: 600px;
+    opacity: 0.5;
+  }
+
+  /* ===== FOOTER ===== */
+  footer {
+    text-align: center;
+    padding: 60px 20px;
+    position: relative; z-index: 1;
+  }
+  .footer-title {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(1.5rem, 4vw, 2.5rem);
+    background: linear-gradient(90deg, var(--neon-pink), var(--neon-purple), var(--neon-gold));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 20px;
+  }
+  .footer-text {
+    font-family: 'Noto Serif Devanagari', serif;
+    font-size: 1.1rem;
+    color: #cc88ff;
+    line-height: 2;
+  }
+
+  /* REVEAL ON SCROLL */
+  .reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.7s ease, transform 0.7s ease; }
+  .reveal.revealed { opacity: 1; transform: translateY(0); }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: #0d0020; }
+  ::-webkit-scrollbar-thumb { background: var(--neon-purple); border-radius: 3px; }
+
+  /* Full width sections */
+  .full-section {
+    max-width: 100%;
+    padding: 80px 40px;
+  }
+  .inner { max-width: 1100px; margin: 0 auto; }
+
+  @media (max-width: 600px) {
+    .full-section { padding: 60px 16px; }
+    .popup-box { padding: 32px 24px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Custom Cursor -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- Particles Canvas -->
+<canvas id="particles-canvas"></canvas>
+
+<!-- ===== BOOK OPENING SCREEN ===== -->
+<div id="book-screen">
+  <div class="book-title-text">✦ EK MOHABBAT KI DAASTAAN ✦</div>
+  <div class="book-wrap" onclick="openBook()">
+    <div class="book" id="book">
+      <div class="book-pages">
+        <div class="page-line"></div><div class="page-line"></div>
+        <div class="page-line"></div><div class="page-line"></div>
+        <div class="page-line"></div>
+      </div>
+      <div class="book-cover" id="bookCover">
+        <div class="book-spine"></div>
+        <div class="book-icon">📖</div>
+        <div class="book-name">SUPERB<br>&amp;<br>SAM<br><small style="font-size:0.6rem;letter-spacing:2px;color:#aa77dd">MOHABBAT KI KITAAB</small></div>
+      </div>
+    </div>
+  </div>
+  <div class="click-hint">✦ Click karo khulne ke liye ✦</div>
+</div>
+
+<!-- ===== MAIN CONTENT ===== -->
+<div id="main-content">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="crown-float">👑</div>
+    <h1 class="hero-title">KING SAM<br>&amp; QUEEN SUPERB</h1>
+    <p class="hero-sub">Ek anokhi mohabbat ki kahani</p>
+    <div class="hearts-row">
+      <span>💜</span><span>💕</span><span>💜</span>
+    </div>
+    <p style="font-family:'Noto Serif Devanagari',serif;font-size:1.1rem;color:#aa77dd;font-style:italic;max-width:500px;line-height:2;text-align:center;">
+      Yeh sirf ek website nahi,<br>yeh hamare pyaar ki roshni hai...
+    </p>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- LOVE COUNTER -->
+  <section class="full-section reveal" style="max-width:100%;padding-top:60px;padding-bottom:60px;">
+    <div class="inner">
+      <h2 class="section-heading">Hamare Saath Ka Waqt</h2>
+      <div class="counter-section">
+        <p style="font-family:'Cinzel Decorative',serif;color:#cc88ff;letter-spacing:3px;font-size:0.9rem;">💜 Jab se teri meri kahani shuru hui... 💜</p>
+        <div class="counter-grid">
+          <div class="counter-box">
+            <span class="counter-num" id="cnt-days">000</span>
+            <span class="counter-label">Din</span>
+          </div>
+          <div class="counter-box">
+            <span class="counter-num" id="cnt-hours">00</span>
+            <span class="counter-label">Ghante</span>
+          </div>
+          <div class="counter-box">
+            <span class="counter-num" id="cnt-mins">00</span>
+            <span class="counter-label">Minute</span>
+          </div>
+          <div class="counter-box">
+            <span class="counter-num" id="cnt-secs">00</span>
+            <span class="counter-label">Second</span>
+          </div>
+          <div class="counter-box">
+            <span class="counter-num" id="cnt-hearts">0</span>
+            <span class="counter-label">Dhadkane 💓</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- LOVE STORY TIMELINE -->
+  <section class="reveal">
+    <h2 class="section-heading">Hamaari Love Story</h2>
+    <div class="timeline" id="timeline">
+      <div class="timeline-item">
+        <div class="timeline-dot">🌟</div>
+        <div class="timeline-card">
+          <h3>Pehli Mulaqat</h3>
+          <p>Woh lamha jab pehli baar teri aankhon mein duniya dikhi... dil ne jaana ki kuch khaas hai yahaan.</p>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot">😊</div>
+        <div class="timeline-card">
+          <h3>Pehli Muskaan</h3>
+          <p>Teri pehli muskaan ne sab badal diya — ussi waqt dil ke darwaaze khul gaye, aur tum andar aa gayi hamesha ke liye.</p>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot">💜</div>
+        <div class="timeline-card">
+          <h3>Iqraar-e-Mohabbat</h3>
+          <p>Jab dil ki baat zuban pe aayi... "Tujhse pyaar hai" — yeh alfaaz aaj bhi dil ke sabse gehre hisse mein rehte hain.</p>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot">🤝</div>
+        <div class="timeline-card">
+          <h3>Vaada — Hamesha Ka</h3>
+          <p>Yeh vaada nahi toota kabhi, nahi tootega — tere saath rehna, tujhe muskurana, yeh hai meri zindagi ka maqsad.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- 20 SHAYARI -->
+  <section class="full-section" style="max-width:100%;">
+    <div class="inner">
+      <h2 class="section-heading">Dil Ki Shayari</h2>
+      <div class="shayari-grid" id="shayari-grid"></div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- REASONS I LOVE YOU -->
+  <section class="reveal">
+    <h2 class="section-heading">Kyun Karta Hoon Tujhse Pyaar</h2>
+    <div class="love-cards-grid" id="love-cards"></div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- GALLERY -->
+  <section class="reveal">
+    <h2 class="section-heading">Hamare Pyaare Lamhe</h2>
+    <div class="gallery-grid" id="gallery-grid"></div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- PROMISES -->
+  <section class="full-section reveal" style="max-width:100%;">
+    <div class="inner">
+      <h2 class="section-heading">Mere 5 Vaade Tujhse</h2>
+      <div class="promises-list" id="promises-list"></div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- MORE SHAYARI -->
+  <section class="reveal">
+    <h2 class="section-heading">Kuch Aur Dil Ki Baatein</h2>
+    <div style="display:flex;flex-direction:column;gap:40px;max-width:700px;margin:0 auto;" id="more-shayari"></div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="crown-float" style="font-size:3rem;">👑</div>
+    <div class="footer-title">Superb ❤️ Sam</div>
+    <p class="footer-text">
+      Teri har saans mein mera naam hai,<br>
+      Mere har khwaab mein tera chehara hai,<br>
+      Yeh mohabbat nahi khatam hogi kabhi —<br>
+      Kyunki tu hi meri zindagi ka sahara hai. 💜
+    </p>
+    <div class="hearts-row" style="justify-content:center;margin-top:30px;">
+      <span>💜</span><span>💕</span><span>🌟</span><span>💕</span><span>💜</span>
+    </div>
+    <p style="margin-top:30px;font-size:0.8rem;color:#553377;letter-spacing:3px;">ALWAYS &amp; FOREVER ✦ HAR JANAM</p>
+  </footer>
+</div>
+
+<!-- SHAYARI POPUP -->
+<div class="popup-overlay" id="popup" onclick="closePopup(event)">
+  <div class="popup-box">
+    <button class="popup-close" onclick="closePopup()">✕</button>
+    <div style="text-align:center;margin-bottom:20px;">
+      <span style="font-size:0.7rem;color:var(--neon-purple);letter-spacing:4px;font-family:'Cinzel Decorative',serif;">SHAYARI</span>
+    </div>
+    <div class="popup-shayari" id="popup-content"></div>
+    <div style="text-align:center;margin-top:24px;font-size:1.5rem;">💜</div>
+  </div>
+</div>
+
+<!-- MUSIC BUTTON -->
+<button id="music-btn" title="Music toggle">🎵</button>
+
+<script>
+// ===== DATA =====
+const LOVE_DATE = new Date('2024-01-01T00:00:00'); // <-- Yahan date badlo!
+
+const shayariData = [
+  {
+    title: "PEHLI NAZAR",
+    lines: ["Pehli nazar mein hi dil de diya,", "Kya pata tha yeh khwab sach hoga,", "Teri aankhon ne likha tha mera naseeb,", "Aur maine uss naseeb ko apna liya."]
+  },
+  {
+    title: "TU MERI DUNIYA",
+    lines: ["Tu meri subah, tu meri shaam,", "Har saans mein tera hi naam,", "Tujhse dur koi zindagi nahi,", "Tu hi hai mera aakhri maqaam."]
+  },
+  {
+    title: "ROOH KI BAAT",
+    lines: ["Rooh meri tujhse milti hai,", "Jab bhi teri aawaz sunti hai,", "Yeh mohabbat koi khwab nahi,", "Yeh sachchi baat dil kehti hai."]
+  },
+  {
+    title: "TERI MUSKAAN",
+    lines: ["Teri muskaan meri dawa hai,", "Teri aankhein meri khuda hai,", "Tujhe dekhte hi dil bhar aata hai,", "Kuch aise teri mohabbat khaas hai."]
+  },
+  {
+    title: "MAIN AUR TU",
+    lines: ["Main aur tu — yeh rishta hai khaas,", "Na samjhe koi, na karein paas,", "Magar dil jaanta hai sach yeh,", "Tujhse hi poori hai meri pyaas."]
+  },
+  {
+    title: "KHWAABON MEIN",
+    lines: ["Khwaabon mein teri khusboo aati hai,", "Aankhein khulti hain teri yaad aati hai,", "Yeh pyaar nahi ek junoon hai mera,", "Tujhe paake zindagi rang laati hai."]
+  },
+  {
+    title: "DIL KA DARR",
+    lines: ["Dar tha kabhi bichhad na jayein hum,", "Yeh mohabbat kahin kho na jaye,", "Magar tune vaada kiya tha saath ka,", "Ab dil kehta hai — nahi jayegi tujhse."]
+  },
+  {
+    title: "TERI AANKHEIN",
+    lines: ["Teri aankhon mein jo sitare hain,", "Woh mere khwaabon ke ishare hain,", "Har roz naya ujala milta hai,", "Teri nazar ke pyaare nazare hain."]
+  },
+  {
+    title: "SAATH CHALNA",
+    lines: ["Har mushkil mein saath chalna hai,", "Har khushi mein teri baahon mein rehna hai,", "Yeh vaada nahi koi lafz hai,", "Tera hoke hamesha rehna hai."]
+  },
+  {
+    title: "MOHABBAT KI ROSHNI",
+    lines: ["Teri mohabbat meri roshni hai,", "Andhere mein meri poshni hai,", "Tujhse baat karo toh lage,", "Jaise aai bahar khushboo bhi hai."]
+  },
+  {
+    title: "TU MERI TAAQAT",
+    lines: ["Tu meri taaqat, tu meri dua,", "Tujhse hi hai har khushi juda,", "Bin tere sab adhoora lagta hai,", "Tu hi hai meri ruh ki sada."]
+  },
+  {
+    title: "INTEZAAR",
+    lines: ["Tera intezaar bhi pyaara tha,", "Teri raah mein khwab sawara tha,", "Jab aai tu to lagha yeh duniya,", "Sach mein ek naya nazara tha."]
+  },
+  {
+    title: "HAR PAL",
+    lines: ["Har pal tera khayal aata hai,", "Har lamha dil behlaata hai,", "Teri ek jhalk se chain milta hai,", "Yeh pyaar dil ko sukoon deta hai."]
+  },
+  {
+    title: "ZINDAGI TU HAI",
+    lines: ["Zindagi tu hai meri jaane jaan,", "Teri has mein hai meri pehchaan,", "Teri aawaz mein abaad hoon main,", "Tu hai mera yeh duniya, yeh jahaan."]
+  },
+  {
+    title: "TUJHKO CHAHNA",
+    lines: ["Tujhko chahna mera aadat bani,", "Teri yaadein meri ibadat bani,", "Yeh dil tera hi ek aashiq hai,", "Teri mohabbat meri jannat bani."]
+  },
+  {
+    title: "EK VAADA",
+    lines: ["Ek vaada karta hoon main tujhse,", "Kabhi na jaaunga durse,", "Har dard mein hoga tera saathi,", "Yeh mohabbat rahe har taraf se."]
+  },
+  {
+    title: "TERE BIN",
+    lines: ["Tere bin saans bhi na aati,", "Teri yaadein hi geet gaati,", "Dil ki har dhadkan mein tu hai,", "Yeh mohabbat hai joh kabhi na jaati."]
+  },
+  {
+    title: "NOOR TERA",
+    lines: ["Tera noor mujhe roshni deta hai,", "Teri has mujhe khushi deta hai,", "Tujhse milke dil yeh jaanta hai,", "Pyaar sachcha hi zindagi deta hai."]
+  },
+  {
+    title: "DARD AUR CHAIN",
+    lines: ["Tera dard bhi chain lagta hai,", "Tera khamoshi bhi bayan lagta hai,", "Kuch aisa bandhan hai hamara,", "Tujhse dur bhi tera gyan lagta hai."]
+  },
+  {
+    title: "HAMESHA KE LIYE",
+    lines: ["Hamesha ke liye tera hoon main,", "Yeh dil ka faisla hai ab,", "Na zamana rok sakta hai,", "Na waqt badal sakta hai yeh lab."]
+  }
+];
+
+const loveReasons = [
+  { icon: "😊", title: "TERI MUSKAAN", text: "Jab tu muskurati hai, toh lagta hai duniya mein sab kuch theek hai." },
+  { icon: "👀", title: "TERI AANKHEIN", text: "Un aankhon mein poori duniya hai — aur meri puri mohabbat bhi." },
+  { icon: "🤗", title: "TERI PARWAH", text: "Tu jis tarah caring hai, woh mujhe har roz aur zyada pyaar deta hai." },
+  { icon: "💪", title: "TERI HIMMAT", text: "Tere iraade aur taaqat dekhke mera dil garv se bhar jaata hai." },
+  { icon: "🎵", title: "TERI AAWAZ", text: "Teri aawaz sunne ko dil karta hai baar baar — gehri neend jaisi sukoon." },
+  { icon: "💜", title: "TERA DIL", text: "Tera dil itna bada aur sachcha hai — wahi cheez hai jo mujhe tujhpe dil laga gayi." }
+];
+
+const galleryMemories = [
+  { icon: "🌅", label: "Pehli Mulaqat" },
+  { icon: "😂", label: "Hasna Saath Mein" },
+  { icon: "🌙", label: "Raat Ki Baatein" },
+  { icon: "☕", label: "Chai Ke Lamhe" },
+  { icon: "🌹", label: "Phool Wala Din" },
+  { icon: "⭐", label: "Khwaabon Ki Raat" }
+];
+
+const promises = [
+  { text: "Main hamesha tere saath rahunga — chahe koi bhi mushkil aaye, tera haath nahi chordunga." },
+  { text: "Teri muskaan ke liye kuch bhi karunga — tera dukh apna, teri khushi apni." },
+  { text: "Kabhi tujhe akela feel nahi karunga — mera dil, meri baahein, sada teri raah mein." },
+  { text: "Teri parwah aur izzat hamesha karunga — tu meri duniya hai, aise hi maanunga." },
+  { text: "Yeh mohabbat amar rahegi — is janam mein, aur hamesha ke liye." }
+];
+
+const moreShayari = [
+  {
+    lines: ["Teri aankhon mein doob ke,", "Maine apni zindagi pa li,", "Tujhe paake samjha main,", "Yeh mohabbat hi sach li."]
+  },
+  {
+    lines: ["Raat ke taron mein tera naam likhta hoon,", "Subah ki roshni mein tera chehara dikhta hoon,", "Yeh kaanat nahi jaanta kyun,", "Sirf tujhe dekhta hoon, tujhe hi sukhta hoon."]
+  },
+  {
+    lines: ["Dard mein bhi tera saath chahiye,", "Khushi mein bhi teri baat chahiye,", "Zindagi adhoori hai tere bina,", "Har pal mujhe teri yaad chahiye."]
+  },
+  {
+    lines: ["Tu mera sukoon, tu mera junoon,", "Tu mera khwab, tu mera afoon,", "Teri mohabbat mein dooba hoon main,", "Yeh dil mera hai tera, hai khulasa yeh mafoon."]
+  },
+  {
+    lines: ["Teri ek muskaan pe,", "Dil luta deta hoon main,", "Yeh mohabbat nahi khel,", "Sachcha aashiq hoon tujhka main."]
+  }
+];
+
+// ===== BOOK OPEN =====
+function openBook() {
+  document.getElementById('bookCover').classList.add('open');
+  setTimeout(() => {
+    document.getElementById('book-screen').classList.add('hidden');
+    const main = document.getElementById('main-content');
+    main.classList.add('visible');
+    initScrollReveal();
+  }, 1400);
+}
+
+// ===== COUNTER =====
+function updateCounter() {
+  const now = new Date();
+  const diff = now - LOVE_DATE;
+  const totalSeconds = Math.floor(diff / 1000);
+  const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+  const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+  const mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+  const secs = Math.floor((diff % (1000 * 60)) / 1000);
+  const hearts = Math.floor(totalSeconds * 1.2);
+
+  document.getElementById('cnt-days').textContent = String(days).padStart(3, '0');
+  document.getElementById('cnt-hours').textContent = String(hours).padStart(2, '0');
+  document.getElementById('cnt-mins').textContent = String(mins).padStart(2, '0');
+  document.getElementById('cnt-secs').textContent = String(secs).padStart(2, '0');
+  document.getElementById('cnt-hearts').textContent = hearts.toLocaleString('en-IN');
+}
+setInterval(updateCounter, 1000);
+updateCounter();
+
+// ===== SHAYARI CARDS =====
+const grid = document.getElementById('shayari-grid');
+shayariData.forEach((s, i) => {
+  const card = document.createElement('div');
+  card.className = 'shayari-card';
+  card.innerHTML = `
+    <div class="shayari-card-inner">
+      <div class="shayari-num">✦ SHAYARI ${String(i+1).padStart(2,'0')} ✦</div>
+      <div class="shayari-preview">${s.lines.join('\n')}</div>
+      <div class="shayari-tap">↗ Poori padhne ke liye tap karo</div>
+    </div>`;
+  card.onclick = () => openShayari(s);
+  grid.appendChild(card);
+});
+
+// ===== POPUP =====
+function openShayari(s) {
+  const popup = document.getElementById('popup');
+  const content = document.getElementById('popup-content');
+  content.innerHTML = '';
+  popup.classList.add('active');
+  s.lines.forEach((line, i) => {
+    const span = document.createElement('span');
+    span.className = 'line';
+    span.textContent = line;
+    span.style.animationDelay = `${i * 0.18}s`;
+    content.appendChild(span);
+  });
+}
+function closePopup(e) {
+  if (!e || e.target === document.getElementById('popup') || e.target.classList.contains('popup-close')) {
+    document.getElementById('popup').classList.remove('active');
+  }
+}
+
+// ===== LOVE CARDS =====
+const loveGrid = document.getElementById('love-cards');
+loveReasons.forEach((r, i) => {
+  const card = document.createElement('div');
+  card.className = 'love-card';
+  card.style.transitionDelay = `${i * 0.1}s`;
+  card.innerHTML = `
+    <div class="love-card-icon">${r.icon}</div>
+    <h3>${r.title}</h3>
+    <p>${r.text}</p>`;
+  loveGrid.appendChild(card);
+});
+
+// ===== GALLERY =====
+const galleryGrid = document.getElementById('gallery-grid');
+galleryMemories.forEach((m, i) => {
+  const card = document.createElement('div');
+  card.className = 'gallery-card';
+  card.style.transitionDelay = `${i * 0.1}s`;
+  card.innerHTML = `
+    <div class="gallery-icon">${m.icon}</div>
+    <div class="gallery-label">${m.label}</div>`;
+  galleryGrid.appendChild(card);
+});
+
+// ===== PROMISES =====
+const promisesList = document.getElementById('promises-list');
+promises.forEach((p, i) => {
+  const item = document.createElement('div');
+  item.className = 'promise-item';
+  item.style.transitionDelay = `${i * 0.15}s`;
+  item.innerHTML = `
+    <div class="promise-num">${String(i+1).padStart(2,'0')}</div>
+    <div class="promise-text">${p.text}</div>`;
+  promisesList.appendChild(item);
+});
+
+// ===== MORE SHAYARI =====
+const moreContainer = document.getElementById('more-shayari');
+moreShayari.forEach((s, i) => {
+  const box = document.createElement('div');
+  box.style.cssText = `
+    background:var(--card-bg);
+    border:1px solid #3a0860;
+    border-radius:20px;
+    padding:36px 32px;
+    text-align:center;
+    font-family:'Noto Serif Devanagari',serif;
+    font-size:1.1rem;
+    color:#ddb8ff;
+    line-height:2.2;
+    position:relative;
+    overflow:hidden;
+    transition:box-shadow 0.3s,border-color 0.3s;
+  `;
+  box.onmouseenter = () => { box.style.boxShadow = 'var(--glow-purple)'; box.style.borderColor = 'var(--neon-purple)'; };
+  box.onmouseleave = () => { box.style.boxShadow = ''; box.style.borderColor = '#3a0860'; };
+  box.innerHTML = `<div style="font-family:'Cinzel Decorative',serif;font-size:0.65rem;color:var(--neon-pink);letter-spacing:4px;margin-bottom:16px;">✦ SPECIAL SHAYARI ${i+1} ✦</div>` + s.lines.join('<br>');
+  moreContainer.appendChild(box);
+});
+
+// ===== SCROLL REVEAL =====
+function initScrollReveal() {
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('revealed');
+      }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+
+  document.querySelectorAll('.reveal, .timeline-item, .love-card, .gallery-card, .promise-item').forEach(el => {
+    observer.observe(el);
+  });
+}
+
+// ===== PARTICLES =====
+const canvas = document.getElementById('particles-canvas');
+const ctx = canvas.getContext('2d');
+let particles = [];
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+function createParticle() {
+  return {
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    vx: (Math.random() - 0.5) * 0.4,
+    vy: (Math.random() - 0.5) * 0.4,
+    size: Math.random() * 2 + 0.5,
+    alpha: Math.random() * 0.6 + 0.1,
+    color: ['#b026ff', '#ff2d9b', '#00d4ff', '#ffd700'][Math.floor(Math.random() * 4)]
+  };
+}
+for (let i = 0; i < 80; i++) particles.push(createParticle());
+
+function animateParticles() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  particles.forEach(p => {
+    p.x += p.vx; p.y += p.vy;
+    if (p.x < 0) p.x = canvas.width;
+    if (p.x > canvas.width) p.x = 0;
+    if (p.y < 0) p.y = canvas.height;
+    if (p.y > canvas.height) p.y = 0;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+    ctx.fillStyle = p.color + Math.floor(p.alpha * 255).toString(16).padStart(2,'0');
+    ctx.fill();
+  });
+  requestAnimationFrame(animateParticles);
+}
+animateParticles();
+
+// ===== FIREFLIES =====
+function createFirefly() {
+  const ff = document.createElement('div');
+  ff.className = 'firefly';
+  const colors = ['var(--neon-purple)', 'var(--neon-pink)', 'var(--neon-gold)', 'var(--neon-blue)'];
+  ff.style.cssText = `
+    left:${Math.random()*100}vw;
+    top:${Math.random()*100}vh;
+    background:${colors[Math.floor(Math.random()*colors.length)]};
+    box-shadow:0 0 8px currentColor;
+    --dx:${(Math.random()-0.5)*300}px;
+    --dy:${(Math.random()-0.5)*300}px;
+    animation-duration:${5+Math.random()*8}s;
+    animation-delay:${Math.random()*5}s;
+  `;
+  document.body.appendChild(ff);
+  setTimeout(() => ff.remove(), 13000);
+}
+setInterval(createFirefly, 600);
+
+// ===== CURSOR =====
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+document.addEventListener('mousemove', e => {
+  cursor.style.left = e.clientX + 'px';
+  cursor.style.top = e.clientY + 'px';
+  setTimeout(() => {
+    ring.style.left = e.clientX + 'px';
+    ring.style.top = e.clientY + 'px';
+  }, 60);
+});
+
+// ===== MUSIC =====
+let audioCtx = null, musicPlaying = false, nodes = [];
+function toggleMusic() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (musicPlaying) {
+    nodes.forEach(n => { try { n.stop(); } catch(e){} });
+    nodes = [];
+    musicPlaying = false;
+    document.getElementById('music-btn').textContent = '🎵';
+    return;
+  }
+  musicPlaying = true;
+  document.getElementById('music-btn').textContent = '🔊';
+  const freqs = [196, 246.94, 293.66, 369.99, 440];
+  freqs.forEach((freq, i) => {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    gain.gain.setValueAtTime(0, audioCtx.currentTime);
+    gain.gain.linearRampToValueAtTime(0.04, audioCtx.currentTime + 1);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    nodes.push(osc);
+    // gentle tremolo
+    const lfo = audioCtx.createOscillator();
+    const lfoGain = audioCtx.createGain();
+    lfo.frequency.value = 0.3 + i * 0.1;
+    lfoGain.gain.value = 0.015;
+    lfo.connect(lfoGain);
+    lfoGain.connect(gain.gain);
+    lfo.start();
+    nodes.push(lfo);
+  });
+}
+document.getElementById('music-btn').onclick = toggleMusic;
+</script>
+</body>
+</html>
